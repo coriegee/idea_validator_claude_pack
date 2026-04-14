@@ -24,6 +24,11 @@ yarn-error.log*
 .env
 
 # ----------------------
+# Claude Code local settings (per-machine, not for sharing)
+# ----------------------
+.claude/settings.local.json
+
+# ----------------------
 # Dependency directories
 # ----------------------
 node_modules/
