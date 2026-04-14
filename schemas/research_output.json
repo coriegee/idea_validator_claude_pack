@@ -1,0 +1,44 @@
+{
+  "type": "object",
+  "required": [
+    "audience",
+    "pain_points",
+    "alternatives",
+    "buying_triggers",
+    "risks",
+    "evidence_summary"
+  ],
+  "properties": {
+    "audience": {
+      "type": "string"
+    },
+    "pain_points": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "buying_triggers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_summary": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

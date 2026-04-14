@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "required": ["landing_page", "outreach_messages", "faq", "survey"],
+  "additionalProperties": false,
+  "properties": {
+    "landing_page": {
+      "type": "object",
+      "required": ["headline", "subheadline", "body", "cta_button_text"],
+      "additionalProperties": false,
+      "properties": {
+        "headline":        { "type": "string" },
+        "subheadline":     { "type": "string" },
+        "body":            { "type": "string" },
+        "cta_button_text": { "type": "string" }
+      }
+    },
+    "outreach_messages": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "faq": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["question", "answer"],
+        "additionalProperties": false,
+        "properties": {
+          "question": { "type": "string" },
+          "answer":   { "type": "string" }
+        }
+      },
+      "minItems": 1
+    },
+    "survey": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    }
+  }
+}

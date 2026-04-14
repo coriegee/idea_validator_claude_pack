@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Idea Validator V1</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      color: #1a1a1a;
+      background: #f5f5f5;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #111;
+      color: #fff;
+      padding: 0 20px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      font-weight: 600;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    /* ── Layout ── */
+    .layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 270px;
+      background: #fff;
+      border-right: 1px solid #e5e5e5;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sidebar-block {
+      padding: 14px 16px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .sidebar-block h3 {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #999;
+      margin-bottom: 10px;
+    }
+
+    .ideas-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .idea-item {
+      padding: 9px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 2px;
+      border: 1px solid transparent;
+    }
+
+    .idea-item:hover { background: #f5f5f5; }
+    .idea-item.active { background: #f0f0f0; border-color: #ddd; }
+
+    .idea-item-title {
+      font-weight: 500;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+
+    /* ── Form ── */
+    .form-row { margin-bottom: 9px; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 3px;
+    }
+
+    input[type=text], textarea {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 13px;
+      font-family: inherit;
+      color: inherit;
+      background: #fafafa;
+    }
+
+    input[type=text]:focus, textarea:focus {
+      outline: none;
+      border-color: #888;
+      background: #fff;
+    }
+
+    textarea { resize: vertical; height: 64px; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border: none;
+      border-radius: 5px;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-dark     { background: #111; color: #fff; }
+    .btn-dark:not(:disabled):hover { background: #333; }
+    .btn-success  { background: #16a34a; color: #fff; }
+    .btn-success:not(:disabled):hover { background: #15803d; }
+    .btn-danger   { background: #dc2626; color: #fff; }
+    .btn-danger:not(:disabled):hover  { background: #b91c1c; }
+    .btn-ghost    { background: transparent; border: 1px solid #ccc; color: #444; }
+    .btn-ghost:not(:disabled):hover   { background: #f5f5f5; }
+    .btn-sm       { padding: 3px 10px; font-size: 12px; }
+    .btn-full     { width: 100%; }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .b-new      { background: #dbeafe; color: #1d4ed8; }
+    .b-running  { background: #fef3c7; color: #92400e; }
+    .b-review   { background: #ede9fe; color: #5b21b6; }
+    .b-done     { background: #dcfce7; color: #166534; }
+    .b-failed   { background: #fee2e2; color: #991b1b; }
+    .b-grey     { background: #f3f4f6; color: #6b7280; }
+    .b-pending  { background: #fef3c7; color: #92400e; }
+    .b-approved { background: #dcfce7; color: #166534; }
+    .b-rejected { background: #fee2e2; color: #991b1b; }
+
+    /* ── Main panel ── */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+    }
+
+    .empty-state {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #bbb;
+      font-size: 15px;
+    }
+
+    /* ── Idea header ── */
+    .idea-hdr {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .idea-hdr-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .idea-hdr-meta {
+      font-size: 12px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .idea-desc {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #555;
+      max-width: 640px;
+      line-height: 1.5;
+    }
+
+    /* ── Cards / sections ── */
+    .card {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .card-head h2 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .card-body { padding: 18px; }
+    .card-body.hidden { display: none; }
+
+    /* ── Fields ── */
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #999;
+      margin-bottom: 4px;
+    }
+
+    .field-val {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #222;
+    }
+
+    ul.bullets { list-style: none; padding: 0; }
+    ul.bullets li { padding: 2px 0 2px 14px; position: relative; }
+    ul.bullets li::before { content: "–"; position: absolute; left: 0; color: #bbb; }
+
+    /* ── Asset grid ── */
+    .asset-grid { display: grid; gap: 10px; }
+
+    .asset-card {
+      border: 1px solid #e5e5e5;
+      border-left-width: 3px;
+      border-radius: 6px;
+      padding: 13px;
+    }
+
+    .asset-card.s-pending  { border-left-color: #d97706; }
+    .asset-card.s-approved { border-left-color: #16a34a; }
+    .asset-card.s-rejected { border-left-color: #dc2626; }
+
+    .asset-card-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+
+    .asset-type-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #888;
+    }
+
+    .asset-content {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #333;
+    }
+
+    .asset-content .lbl { font-weight: 600; color: #555; }
+
+    .review-panel {
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid #eee;
+      display: none;
+    }
+
+    .review-notes {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: inherit;
+      resize: none;
+      height: 48px;
+      margin-bottom: 7px;
+    }
+
+    /* ── Spinner / loading ── */
+    .loading {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #666;
+      font-size: 13px;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #ddd;
+      border-top-color: #555;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Error banner ── */
+    .err-banner {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<header>Idea Validator V1</header>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+
+    <div class="sidebar-block">
+      <h3>New Idea</h3>
+      <form id="create-form">
+        <div class="form-row">
+          <label for="inp-title">Title</label>
+          <input type="text" id="inp-title" required placeholder="Short name">
+        </div>
+        <div class="form-row">
+          <label for="inp-desc">Description</label>
+          <textarea id="inp-desc" placeholder="A few sentences about the idea…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-dark btn-full" id="create-btn">Create</button>
+      </form>
+    </div>
+
+    <div class="sidebar-block" style="padding-bottom:8px">
+      <h3>Ideas</h3>
+    </div>
+    <div class="ideas-list" id="ideas-list">
+      <div style="padding:10px;color:#bbb;font-size:12px">Loading…</div>
+    </div>
+
+  </aside>
+
+  <!-- ── Main panel ── -->
+  <main class="main" id="main">
+    <div class="empty-state">Create an idea or select one from the list</div>
+  </main>
+
+</div>
+
+<script>
+'use strict';
+
+// ── State ────────────────────────────────────────────────────────────────────
+
+let activeIdeaId = null;
+
+// ── DOM helpers ───────────────────────────────────────────────────────────────
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+// ── API ───────────────────────────────────────────────────────────────────────
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(body.detail || res.statusText);
+  }
+  return res.json();
+}
+
+// ── Badges ────────────────────────────────────────────────────────────────────
+
+const STATUS_CLASS = {
+  new: 'b-new',
+  researching: 'b-running', generating_offer: 'b-running', generating_assets: 'b-running',
+  ready_for_review: 'b-review',
+  reviewed: 'b-done',
+  failed: 'b-failed',
+  archived: 'b-grey',
+};
+
+function statusBadge(s) {
+  return `<span class="badge ${STATUS_CLASS[s] || 'b-grey'}">${esc(s.replace(/_/g,' '))}</span>`;
+}
+
+function reviewBadge(s) {
+  const cls = { pending:'b-pending', approved:'b-approved', rejected:'b-rejected' }[s] || 'b-grey';
+  return `<span class="badge ${cls}">${esc(s)}</span>`;
+}
+
+// ── Section toggle ────────────────────────────────────────────────────────────
+
+function toggleCard(id) {
+  const body = $(id);
+  const arrow = $(id + '-arrow');
+  const hidden = body.classList.toggle('hidden');
+  arrow.textContent = hidden ? '▶' : '▼';
+}
+
+function card(title, bodyHtml, collapsed = false) {
+  const id = 'c' + Math.random().toString(36).slice(2);
+  return `
+    <div class="card">
+      <div class="card-head" onclick="toggleCard('${id}')">
+        <h2>${title}</h2>
+        <span id="${id}-arrow">${collapsed ? '▶' : '▼'}</span>
+      </div>
+      <div class="card-body${collapsed ? ' hidden' : ''}" id="${id}">${bodyHtml}</div>
+    </div>`;
+}
+
+function field(label, valueHtml) {
+  return `<div class="field">
+    <div class="field-lbl">${label}</div>
+    <div class="field-val">${valueHtml}</div>
+  </div>`;
+}
+
+function bullets(items) {
+  if (!items || !items.length) return '<span style="color:#bbb">—</span>';
+  return `<ul class="bullets">${items.map(i => `<li>${esc(String(i))}</li>`).join('')}</ul>`;
+}
+
+// ── Ideas list (sidebar) ──────────────────────────────────────────────────────
+
+async function loadIdeas() {
+  try {
+    const ideas = await api('/ideas');
+    const list = $('ideas-list');
+    if (!ideas.length) {
+      list.innerHTML = '<div style="padding:10px;color:#bbb;font-size:12px">No ideas yet</div>';
+      return;
+    }
+    list.innerHTML = ideas.map(idea => `
+      <div class="idea-item${idea.id === activeIdeaId ? ' active' : ''}"
+           onclick="selectIdea('${idea.id}')">
+        <div class="idea-item-title">${esc(idea.title)}</div>
+        ${statusBadge(idea.status)}
+      </div>`).join('');
+  } catch (e) {
+    $('ideas-list').innerHTML =
+      `<div style="padding:10px;color:#c00;font-size:12px">${esc(e.message)}</div>`;
+  }
+}
+
+// ── Create idea ───────────────────────────────────────────────────────────────
+
+$('create-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('create-btn');
+  btn.disabled = true;
+  btn.textContent = 'Creating…';
+  try {
+    const idea = await api('/ideas', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: $('inp-title').value.trim(),
+        raw_description: $('inp-desc').value.trim(),
+      }),
+    });
+    $('inp-title').value = '';
+    $('inp-desc').value = '';
+    await loadIdeas();
+    await selectIdea(idea.id);
+  } catch (e) {
+    showError(e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Create';
+  }
+});
+
+// ── Select + render idea ──────────────────────────────────────────────────────
+
+async function selectIdea(id) {
+  activeIdeaId = id;
+  loadIdeas();   // refresh badges in background
+  $('main').innerHTML = '<div style="padding:24px"><div class="loading"><div class="spinner"></div>Loading…</div></div>';
+  try {
+    const idea = await api(`/ideas/${id}`);
+    renderIdea(idea);
+  } catch (e) {
+    $('main').innerHTML = `<div style="padding:24px"><div class="err-banner">${esc(e.message)}</div></div>`;
+  }
+}
+
+function renderIdea(idea) {
+  const canValidate  = idea.status === 'new';
+  const isRunning    = ['researching','generating_offer','generating_assets'].includes(idea.status);
+  const hasResults   = ['ready_for_review','reviewed','archived','failed'].includes(idea.status);
+
+  const actionHtml = canValidate
+    ? `<button class="btn btn-dark" onclick="validateIdea('${idea.id}')">Run Validation</button>`
+    : isRunning
+      ? `<div class="loading"><div class="spinner"></div>Pipeline running…</div>`
+      : '';
+
+  $('main').innerHTML = `
+    <div class="idea-hdr">
+      <div>
+        <div class="idea-hdr-title">${esc(idea.title)}</div>
+        <div>
+          ${statusBadge(idea.status)}
+          <span class="idea-hdr-meta">· Created ${new Date(idea.created_at).toLocaleString()}</span>
+        </div>
+        ${idea.raw_description
+          ? `<div class="idea-desc">${esc(idea.raw_description)}</div>`
+          : ''}
+      </div>
+      <div style="flex-shrink:0">${actionHtml}</div>
+    </div>
+    <div id="detail-sections"></div>`;
+
+  if (hasResults) loadDetailSections(idea.id);
+}
+
+// ── Detail sections ───────────────────────────────────────────────────────────
+
+async function loadDetailSections(id) {
+  const container = $('detail-sections');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div>Loading results…</div>';
+
+  const [res, ofr, ast] = await Promise.allSettled([
+    api(`/ideas/${id}/research`),
+    api(`/ideas/${id}/offers`),
+    api(`/ideas/${id}/assets`),
+  ]);
+
+  container.innerHTML = '';
+
+  // Research
+  if (res.status === 'fulfilled') {
+    const r = res.value;
+    container.innerHTML += card('Research', `
+      ${field('Audience',        esc(r.audience))}
+      ${field('Pain Points',     bullets(r.pain_points))}
+      ${field('Alternatives',    bullets(r.alternatives))}
+      ${field('Buying Triggers', bullets(r.buying_triggers))}
+      ${field('Risks',           bullets(r.risks))}
+      ${field('Evidence Summary',esc(r.evidence_summary))}
+    `, false);
+  }
+
+  // Offer
+  if (ofr.status === 'fulfilled' && ofr.value.length) {
+    const o = ofr.value[0];
+    container.innerHTML += card('Offer', `
+      ${field('Headline',       `<span style="font-size:16px;font-weight:700">${esc(o.headline)}</span>`)}
+      ${o.subheadline ? field('Subheadline', esc(o.subheadline)) : ''}
+      ${field('Audience Segment', esc(o.audience_segment))}
+      ${field('Pain Point',       esc(o.pain_point))}
+      ${field('Offer Type',       esc(o.offer_type))}
+      ${field('CTA',              esc(o.cta))}
+      ${o.price_gbp != null ? field('Price', `£${o.price_gbp}`) : ''}
+      ${field('Delivery Plan',    `<div style="white-space:pre-line">${esc(o.manual_delivery_plan)}</div>`)}
+    `, false);
+  }
+
+  // Assets
+  if (ast.status === 'fulfilled' && ast.value.length) {
+    const pendingCount = ast.value.filter(a => a.status === 'pending').length;
+    const title = `Assets &amp; Reviews${pendingCount ? ` <span class="badge b-pending">${pendingCount} pending</span>` : ''}`;
+    container.innerHTML += card(title, renderAssets(ast.value), false);
+  }
+}
+
+// ── Asset cards ───────────────────────────────────────────────────────────────
+
+function renderAssets(assets) {
+  return `<div class="asset-grid">${assets.map(assetCard).join('')}</div>`;
+}
+
+function assetCard(a) {
+  const c = a.content;
+  let body = '';
+
+  if (a.asset_type === 'landing_page') {
+    body = `
+      <div><span class="lbl">Headline: </span>${esc(c.headline || '')}</div>
+      ${c.subheadline ? `<div><span class="lbl">Subheadline: </span>${esc(c.subheadline)}</div>` : ''}
+      <div style="margin-top:6px;color:#444">${esc(c.body || '')}</div>
+      <div style="margin-top:6px"><span class="lbl">CTA: </span>${esc(c.cta_button_text || '')}</div>`;
+  } else if (a.asset_type === 'faq_item') {
+    body = `
+      <div><span class="lbl">Q: </span>${esc(c.question || '')}</div>
+      <div style="margin-top:4px"><span class="lbl">A: </span>${esc(c.answer || '')}</div>`;
+  } else {
+    body = esc(c.text || JSON.stringify(c));
+  }
+
+  const isPending = a.status === 'pending';
+
+  return `
+    <div class="asset-card s-${a.status}" id="acard-${a.id}">
+      <div class="asset-card-hdr">
+        <span class="asset-type-lbl">${esc(a.asset_type.replace(/_/g,' '))}</span>
+        <div style="display:flex;align-items:center;gap:7px">
+          ${reviewBadge(a.status)}
+          ${isPending
+            ? `<button class="btn btn-sm btn-ghost"
+                       onclick="toggleReviewPanel('${a.id}')">Review</button>`
+            : ''}
+        </div>
+      </div>
+      <div class="asset-content">${body}</div>
+      ${isPending ? `
+        <div class="review-panel" id="rp-${a.id}">
+          <textarea class="review-notes" id="notes-${a.id}"
+                    placeholder="Optional notes…"></textarea>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm btn-success"
+                    onclick="submitReview('${a.id}','approve')">Approve</button>
+            <button class="btn btn-sm btn-danger"
+                    onclick="submitReview('${a.id}','reject')">Reject</button>
+          </div>
+        </div>` : ''}
+    </div>`;
+}
+
+function toggleReviewPanel(assetId) {
+  const p = $(`rp-${assetId}`);
+  if (p) p.style.display = p.style.display === 'block' ? 'none' : 'block';
+}
+
+// ── Validate ──────────────────────────────────────────────────────────────────
+
+async function validateIdea(id) {
+  // Swap validate button for a spinner
+  const btn = $('main').querySelector('button[onclick^="validateIdea"]');
+  if (btn) btn.replaceWith(Object.assign(document.createElement('div'), {
+    className: 'loading',
+    innerHTML: '<div class="spinner"></div>Running pipeline… (30–90 s)',
+  }));
+
+  try {
+    await api(`/ideas/${id}/validate`, { method: 'POST' });
+    await selectIdea(id);
+  } catch (e) {
+    showError(e.message);
+    await selectIdea(id);
+  }
+}
+
+// ── Review ────────────────────────────────────────────────────────────────────
+
+async function submitReview(assetId, action) {
+  try {
+    const pending = await api('/reviews/pending');
+    const review  = pending.find(r => r.asset_id === assetId);
+    if (!review) {
+      alert('Review not found — refreshing…');
+      await selectIdea(activeIdeaId);
+      return;
+    }
+    const notes = $(`notes-${assetId}`)?.value.trim() || null;
+    await api(`/reviews/${review.id}/${action}`, {
+      method: 'POST',
+      body: JSON.stringify({ reviewer_notes: notes }),
+    });
+    await selectIdea(activeIdeaId);
+  } catch (e) {
+    alert(`Error: ${e.message}`);
+  }
+}
+
+// ── Error helper ──────────────────────────────────────────────────────────────
+
+function showError(msg) {
+  const div = Object.assign(document.createElement('div'), {
+    className: 'err-banner',
+    textContent: msg,
+  });
+  $('main').prepend(div);
+  setTimeout(() => div.remove(), 6000);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+
+loadIdeas();
+</script>
+</body>
+</html>

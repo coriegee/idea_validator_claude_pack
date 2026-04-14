@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "required": [
+    "audience_segment",
+    "pain_point",
+    "offer_type",
+    "headline",
+    "cta",
+    "manual_delivery_plan"
+  ],
+  "properties": {
+    "audience_segment": {
+      "type": "string"
+    },
+    "pain_point": {
+      "type": "string"
+    },
+    "offer_type": {
+      "type": "string"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "subheadline": {
+      "type": "string"
+    },
+    "cta": {
+      "type": "string"
+    },
+    "price_gbp": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "manual_delivery_plan": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
